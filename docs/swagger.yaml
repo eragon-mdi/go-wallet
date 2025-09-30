@@ -1,0 +1,166 @@
+definitions:
+  wallettransport._ChangeWalletAcceptedResponse:
+    properties:
+      status:
+        example: PENDING
+        type: string
+      wallet_id:
+        example: 11111111-1111-1111-1111-111111111111
+        type: string
+    type: object
+  wallettransport._ChangeWalletRequest:
+    properties:
+      amount:
+        example: 10
+        type: integer
+      operation_type:
+        description: или DEPOSIT
+        example: WITHDRAW
+        type: string
+      wallet_id:
+        example: 11111111-1111-1111-1111-111111111111
+        type: string
+    type: object
+  wallettransport._ChangeWalletResponse:
+    properties:
+      operation_info:
+        $ref: '#/definitions/wallettransport._OperationInfoCompleted'
+      status:
+        example: COMPLETED
+        type: string
+      wallet_id:
+        example: 11111111-1111-1111-1111-111111111111
+        type: string
+    type: object
+  wallettransport._ErrorBadReqBody:
+    properties:
+      details:
+        example: code=400, message=bad request body
+        type: string
+      error:
+        example: BAD_REQUEST
+        type: string
+    type: object
+  wallettransport._ErrorNotFound:
+    properties:
+      details:
+        example: no content found
+        type: string
+      error:
+        example: NO_DATA
+        type: string
+    type: object
+  wallettransport._ErrorValidationErr:
+    properties:
+      details:
+        example: code=422, message=bad request body
+        type: string
+      error:
+        example: VALIDATION_ERROR
+        type: string
+    type: object
+  wallettransport._GetWalletResponse:
+    properties:
+      balance:
+        example: 1000
+        type: integer
+      wallet_id:
+        example: 11111111-1111-1111-1111-111111111111
+        type: string
+    type: object
+  wallettransport._OperationInfoCompleted:
+    properties:
+      amount:
+        example: 10
+        type: integer
+      balance_after:
+        example: 990
+        type: integer
+      completed_at:
+        example: "2025-09-30T12:01:32.36911Z"
+        type: string
+      created_at:
+        example: "2025-09-30T15:01:32.357903581+03:00"
+        type: string
+      operation_id:
+        example: d7753ed4-8b26-4077-8803-148aaba2174e
+        type: string
+      operation_type:
+        example: WITHDRAW
+        type: string
+      status:
+        example: COMPLETED
+        type: string
+    type: object
+info:
+  contact: {}
+paths:
+  /api/v1/wallet:
+    post:
+      consumes:
+      - application/json
+      description: Создаёт операцию изменения баланса (DEPOSIT или WITHDRAW) для указанного
+        кошелька
+      parameters:
+      - description: Данные операции изменения баланса
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/wallettransport._ChangeWalletRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Баланс успешно изменён
+          schema:
+            $ref: '#/definitions/wallettransport._ChangeWalletResponse'
+        "202":
+          description: Операция не выполнена, но принята к обработке
+          schema:
+            $ref: '#/definitions/wallettransport._ChangeWalletAcceptedResponse'
+        "400":
+          description: Некорректный JSON или поля запроса
+          schema:
+            $ref: '#/definitions/wallettransport._ErrorBadReqBody'
+        "404":
+          description: Кошелёк не найден
+          schema:
+            $ref: '#/definitions/wallettransport._ErrorNotFound'
+        "422":
+          description: Ошибка валидации полей запроса (например, неверный WalletId
+            или Amount)
+          schema:
+            $ref: '#/definitions/wallettransport._ErrorValidationErr'
+      summary: Изменить баланс кошелька
+      tags:
+      - /api/v1/wallet
+  /api/v1/wallets/{id}:
+    get:
+      description: Возвращает текущий баланс кошелька и последние операции по нему
+      parameters:
+      - description: ID кошелька
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Баланс кошелька и история операций
+          schema:
+            $ref: '#/definitions/wallettransport._GetWalletResponse'
+        "404":
+          description: Кошелёк не найден
+          schema:
+            $ref: '#/definitions/wallettransport._ErrorNotFound'
+        "422":
+          description: Некорректный ID
+          schema:
+            $ref: '#/definitions/wallettransport._ErrorBadReqBody'
+      summary: Получить баланс кошелька
+      tags:
+      - /api/v1/wallet
+swagger: "2.0"

@@ -1,0 +1,7 @@
+.env
+
+/tmp
+/test/tmp
+
+/backup
+/_backup
