@@ -3,10 +3,12 @@ export
 
 # ======= LOAD TESTS =======
 run-load-test-post:
-	./test/load_test_post.sh -u http://localhost:8080 -w 11111111-1111-1111-1111-111111111111 -n 1000 -m 50 -c 100
+	mkdir -p ./test/tmp
+	./test/load_test_post.sh -u http://$(SERVERS_REST_ADDR):$(SERVERS_REST_PORT) -w 11111111-1111-1111-1111-111111111111 -n 1000 -m 50 -c 100
 
 run-load-test-get:
-	./test/load_test_get.sh -u http://localhost:8080 -w 11111111-1111-1111-1111-111111111111 -n 1000 -c 100
+	mkdir -p ./test/tmp	
+	./test/load_test_get.sh -u http://$(SERVERS_REST_ADDR):$(SERVERS_REST_PORT) -w 11111111-1111-1111-1111-111111111111 -n 1000 -c 100
 
 # ======= BUILD =======
 restart-quiet: down start-quiet
